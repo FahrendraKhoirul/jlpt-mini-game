@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getWordsByLevel } from "../services/jlptApi";
 import type { WordResponse } from "../types/word_response";
+import { useLeaderboard } from "./useLeaderboard";
 import { useSessionGame } from "./useSessionGame";
 
 const STREAK_PER_LEVEL = 20;
@@ -8,6 +9,18 @@ const MAX_LEVEL = 1; // N1 is the hardest (lowest number)
 
 export function useGameJLPT() {
   const { gameStats, updateStats } = useSessionGame();
+  const {
+    entries: leaderboardEntries,
+    loading: leaderboardLoading,
+    profile: leaderboardProfile,
+    refresh: refreshLeaderboard,
+    inviteStreak,
+    notice: leaderboardNotice,
+    resetFeedback,
+    endStreak,
+    claimInvite,
+    skipInvite,
+  } = useLeaderboard();
 
   const [words, setWords] = useState<WordResponse[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -22,6 +35,7 @@ export function useGameJLPT() {
     return savedLevel >= MAX_LEVEL && savedLevel <= 5 ? savedLevel : 5;
   });
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [selectedWord, setSelectedWord] = useState<WordResponse>();
   const [questionWord, setQuestionWord] = useState<WordResponse>();
   const [leveledUp, setLeveledUp] = useState(false);
@@ -70,6 +84,7 @@ export function useGameJLPT() {
   };
 
   const handleAnswer = (selected: WordResponse) => {
+    resetFeedback();
     setSelectedWord(selected);
     setLeveledUp(false);
     setNewLevel(null);
@@ -106,6 +121,7 @@ export function useGameJLPT() {
       }
     } else {
       setScore(0);
+      endStreak(score);
       updateStats((prev) => ({
         ...prev,
         totalWordsPlayed: prev.totalWordsPlayed + 1,
@@ -121,8 +137,17 @@ export function useGameJLPT() {
     setIsModalOpen(false);
     setLeveledUp(false);
     setNewLevel(null);
-    // currentLevel is already the new level here, so the next question is
-    // fetched only when the player closes the result modal (no double fetch).
+    // A qualifying streak opens the invite modal first; the next question is
+    // fetched once the invite is claimed or skipped.
+    if (inviteStreak != null) {
+      setIsInviteOpen(true);
+      return;
+    }
+    getWords(currentLevel);
+  };
+
+  const completeInvite = () => {
+    setIsInviteOpen(false);
     getWords(currentLevel);
   };
 
@@ -146,6 +171,16 @@ export function useGameJLPT() {
     gameStats,
     leveledUp,
     newLevel,
+    leaderboardEntries,
+    leaderboardLoading,
+    leaderboardProfile,
+    inviteStreak,
+    leaderboardNotice,
+    claimLeaderboardInvite: claimInvite,
+    skipLeaderboardInvite: skipInvite,
+    isInviteOpen,
+    completeInvite,
+    refreshLeaderboard,
     isHideRomaji,
     toggleHideRomaji,
   };

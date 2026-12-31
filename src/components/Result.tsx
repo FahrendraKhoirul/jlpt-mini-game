@@ -8,6 +8,7 @@ interface Props {
   selectedWord?: WordResponse;
   leveledUp?: boolean;
   newLevel?: number | null;
+  notice?: string | null;
 }
 
 export default function Result({
@@ -17,6 +18,7 @@ export default function Result({
   selectedWord,
   leveledUp,
   newLevel,
+  notice,
 }: Props) {
   const isCorrect = questionWord?.meaning === selectedWord?.meaning;
   return (
@@ -67,6 +69,12 @@ export default function Result({
             <p className="font-black text-red-600 text-lg">
               {selectedWord?.meaning}
             </p>
+          </div>
+        )}
+
+        {notice && (
+          <div className="w-full bg-amber-50 p-3 rounded-2xl mb-4 border-2 border-amber-300">
+            <p className="text-amber-600 font-black text-sm">{notice}</p>
           </div>
         )}
 

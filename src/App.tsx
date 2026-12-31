@@ -1,5 +1,8 @@
 import "./App.css";
 import { useState } from "react";
+import Leaderboard from "./components/Leaderboard";
+import LeaderboardForm from "./components/LeaderboardForm";
+import Modal from "./components/Modal";
 import Result from "./components/Result";
 import { useGameJLPT } from "./hooks/useGameJLPT";
 
@@ -18,9 +21,20 @@ function App() {
     gameStats,
     leveledUp,
     newLevel,
+    inviteStreak,
+    leaderboardNotice,
+    claimLeaderboardInvite,
+    skipLeaderboardInvite,
+    leaderboardEntries,
+    leaderboardLoading,
+    leaderboardProfile,
+    refreshLeaderboard,
+    isInviteOpen,
+    completeInvite,
   } = useGameJLPT();
 
   const [showRomaji, setShowRomaji] = useState(true);
+  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
 
   if (initialLoading) {
     return (
@@ -55,6 +69,19 @@ function App() {
                 </p>
               </div>
             )}
+
+            {/* Leaderboard Button */}
+            <div className="flex items-center justify-center">
+              <button
+                onClick={() => {
+                  refreshLeaderboard();
+                  setIsLeaderboardOpen(true);
+                }}
+                className="text-gray-600 font-bold text-sm border-2 border-gray-300 rounded-full px-4 py-1.5 bg-white hover:border-amber-400 hover:text-amber-600 transition-colors"
+              >
+                🏆 Top 5 Leaderboard
+              </button>
+            </div>
 
             {/* Current Level Chip */}
             <div className="flex items-center justify-center mt-4">
@@ -230,8 +257,26 @@ hover:shadow-[0_8px_0_0_rgba(0,0,0,0.5)] hover:text-gray-700 hover:border-gray-7
           selectedWord={selectedWord}
           leveledUp={leveledUp}
           newLevel={newLevel}
+          notice={leaderboardNotice}
         />
       )}
+
+      <Modal isOpen={isInviteOpen}>
+        <LeaderboardForm
+          streak={inviteStreak ?? 0}
+          onSubmit={claimLeaderboardInvite}
+          onSkip={skipLeaderboardInvite}
+          onDone={completeInvite}
+        />
+      </Modal>
+
+      <Leaderboard
+        isOpen={isLeaderboardOpen}
+        onClose={() => setIsLeaderboardOpen(false)}
+        entries={leaderboardEntries}
+        isLoading={leaderboardLoading}
+        profileId={leaderboardProfile?.playerId}
+      />
     </div>
   );
 }
