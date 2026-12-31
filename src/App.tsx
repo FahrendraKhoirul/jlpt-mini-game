@@ -28,13 +28,11 @@ function App() {
     leaderboardEntries,
     leaderboardLoading,
     leaderboardProfile,
-    refreshLeaderboard,
     isInviteOpen,
     completeInvite,
   } = useGameJLPT();
 
   const [showRomaji, setShowRomaji] = useState(true);
-  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
 
   if (initialLoading) {
     return (
@@ -70,19 +68,6 @@ function App() {
               </div>
             )}
 
-            {/* Leaderboard Button */}
-            <div className="flex items-center justify-center">
-              <button
-                onClick={() => {
-                  refreshLeaderboard();
-                  setIsLeaderboardOpen(true);
-                }}
-                className="text-gray-600 font-bold text-sm border-2 border-gray-300 rounded-full px-4 py-1.5 bg-white hover:border-amber-400 hover:text-amber-600 transition-colors"
-              >
-                🏆 Top 5 Leaderboard
-              </button>
-            </div>
-
             {/* Current Level Chip */}
             <div className="flex items-center justify-center mt-4">
               <div className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-full">
@@ -100,6 +85,13 @@ function App() {
                   : `Next level in ${20 - (score % 20)} streak`}
               </p>
             </div>
+
+            {/* Leaderboard */}
+            <Leaderboard
+              entries={leaderboardEntries}
+              isLoading={leaderboardLoading}
+              profileId={leaderboardProfile?.playerId}
+            />
           </div>
         </div>
         {/* RIGH COLUMN */}
@@ -269,14 +261,6 @@ hover:shadow-[0_8px_0_0_rgba(0,0,0,0.5)] hover:text-gray-700 hover:border-gray-7
           onDone={completeInvite}
         />
       </Modal>
-
-      <Leaderboard
-        isOpen={isLeaderboardOpen}
-        onClose={() => setIsLeaderboardOpen(false)}
-        entries={leaderboardEntries}
-        isLoading={leaderboardLoading}
-        profileId={leaderboardProfile?.playerId}
-      />
     </div>
   );
 }

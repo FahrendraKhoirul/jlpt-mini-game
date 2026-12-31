@@ -38,7 +38,7 @@ npm run build
 src/
 ├── App.tsx                 # Main UI component
 ├── components/
-│   ├── Leaderboard.tsx     # Top 5 modal
+│   ├── Leaderboard.tsx     # Top 5 inline card
 │   ├── LeaderboardForm.tsx # Top 5 claim form
 │   ├── Modal.tsx
 │   └── Result.tsx

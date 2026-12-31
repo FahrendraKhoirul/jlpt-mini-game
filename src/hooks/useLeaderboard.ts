@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getLeaderboard, submitScore } from "../services/leaderboardApi";
 import type { LeaderboardEntry, PlayerProfile } from "../types/leaderboard";
 
@@ -30,6 +30,11 @@ export function useLeaderboard() {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
+
+  // Leaderboard is always visible now, so load it on mount.
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
 
   // Called at the start of every answer: clears stale invite/notice and
   // invalidates any in-flight leaderboard request from the previous run.
